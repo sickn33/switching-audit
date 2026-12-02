@@ -1,0 +1,12 @@
+{
+  "case_id": 230,
+  "target_vinf_km_s": 0.0,
+  "engine": "HERMeS",
+  "count": 8,
+  "wet_kg": 3740.0,
+  "dry_kg": 2540.0,
+  "thrust_N": 4.8,
+  "isp_s": 3000.0,
+  "soi_radius_km": 924646.793434,
+  "time_penalty_kg_per_day": 0.49277266754270693
+}

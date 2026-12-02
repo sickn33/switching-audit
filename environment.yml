@@ -1,0 +1,9 @@
+name: apophis-switching-audit
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=2.5.5
+  - matplotlib
+  - scipy=1.18.1
+  - casadi=3.7.2

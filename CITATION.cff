@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use these materials, please cite this reproduction artifact."
+type: software
+title: "Converged Shooting Solutions Can Command the Wrong Throttle (reproduction artifact)"
+authors:
+  - family-names: Lucioli
+    given-names: Niccolò
+    orcid: https://orcid.org/0009-0002-6012-442X
+version: 1.0.0
+license:
+  - MIT
+  - CC-BY-4.0

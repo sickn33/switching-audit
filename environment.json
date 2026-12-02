@@ -1,0 +1,17 @@
+{
+  "system": "macOS 27.2.1, arm64",
+  "numerical_checks": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "casadi": "3.7.2"
+  },
+  "typesetting": "Tectonic 0.17.0",
+  "date": "2026-12-02",
+  "figure_rendering": {
+    "python": "3.11.9",
+    "matplotlib": "3.10.8",
+    "numpy": "2.2.6",
+    "scipy": "1.16.3"
+  }
+}

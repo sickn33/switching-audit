@@ -1,0 +1,26 @@
+{
+  "title": "Converged Shooting Solutions Can Command the Wrong Throttle (reproduction artifact)",
+  "description": "<p>Five frozen shooting checkpoints, an independent problem specification and a reproducible repair of the Case 239 switching structure support this numerical audit of Hamiltonian minimization.</p><p>Executable code is licensed under MIT. The manuscript, data and results are licensed under CC BY 4.0.</p>",
+  "creators": [
+    {
+      "name": "Lucioli, Niccolò",
+      "orcid": "0009-0002-6012-442X"
+    }
+  ],
+  "version": "1.0.0",
+  "keywords": [
+    "astrodynamics",
+    "optimal control",
+    "multiple shooting"
+  ],
+  "license": "mit",
+  "upload_type": "software",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24650146",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}

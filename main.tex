@@ -1,0 +1,125 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=22mm,top=20mm,bottom=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,microtype,array,xcolor,titlesec,caption}
+\definecolor{ink}{HTML}{152F41}
+\definecolor{sea}{HTML}{066B70}
+\usepackage[colorlinks=true,linkcolor=sea,citecolor=sea,urlcolor=sea,pdftitle={Converged Shooting Solutions Can Command the Wrong Throttle},pdfauthor={Niccolò Lucioli}]{hyperref}
+\titleformat{\section}{\large\sffamily\bfseries\color{ink}}{\thesection.}{.5em}{}
+\titleformat{\subsection}{\normalsize\sffamily\bfseries\color{ink}}{\thesubsection.}{.5em}{}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{placeins}
+\renewcommand{\topfraction}{.9}
+\renewcommand{\bottomfraction}{.8}
+\renewcommand{\textfraction}{.08}
+\renewcommand{\floatpagefraction}{.8}
+\setlength{\textfloatsep}{13pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{2em}
+
+\title{\vspace{-6mm}\sffamily\bfseries\Large Converged Shooting Solutions Can Command the Wrong Throttle}
+\author{Niccolò Lucioli\\[-1pt]\small \href{https://orcid.org/0009-0002-6012-442X}{ORCID 0009-0002-6012-442X}}
+\date{\small 2 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An indirect optimizer can close its boundary and switching equations while violating Hamiltonian minimization inside a powered or coasting arc. We repeated the numerical verifier on five archived checkpoints from a human-directed, AI-assisted low-thrust Earth-escape study. A negative control closed its boundary and continuity equations to $1.69\,10^{-12}$, yet its maximum switching-sign violation was 0.1067 against a $10^{-6}$ acceptance threshold. On a second flight, continuation reached the physical target with a violation of $1.07\,10^{-4}$. The defect lies inside the first burn. Inserting a short coast and solving again removes detectable interior violations at the tested resolution. The archived repaired maximum, $3.54\,10^{-14}$, occurs at a switch and equals the switch-equation residual. Starting with the rejected at-target checkpoint, we also regenerated a 911-arc binary solution that passes the same tests.
+\end{abstract}
+
+\section{Introduction}
+An indirect trajectory solver assumes an ordered sequence of burns and coasts, then adjusts durations and shooting states to satisfy the equations for that sequence. A small residual is persuasive when inspecting hundreds of arcs. Its interpretation depends on which equations it summarizes. The sign of a switching function inside each arc is an inequality over the arc. Enforcing zeros at its ends allows an additional zero, and hence a wrong throttle, in the interior.
+
+The archived problem concerns planar escape under central gravity, variable mass and a mixed propellant--time objective. The two configurations studied here use eight HERMeS engines with terminal excess-speed targets of 0 and 1.738 km/s (cases 230 and 239). Humans directed the campaign and AI tools assisted the numerical work. The checkpoint provenance is documented in \cite{campaign}. Related work on LLM-driven indirect optimization includes HELIOS \cite{helios}. The observable unit here is a saved solver state, including rejected states. The experiments evaluate the verifier's ability to discriminate among them.
+
+The study makes three contributions.
+\begin{enumerate}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+    \item \textbf{Checkpoint comparison.} Five archived candidates test whether a small boundary residual can coexist with a violation of the switching law.
+    \item \textbf{Location and repair.} We locate two zeros inside a burn and regenerate the repaired Case 239 flight from its rejected checkpoint.
+    \item \textbf{Verification of new candidates.} The verifier checks the propagated terminal energy and vehicle parameters against a separately specified problem.
+\end{enumerate}
+
+\section{Problem Formulation and Verification}
+\subsection{Switching Function and Normalization}
+We use the minimum-Hamiltonian convention for the necessary conditions of optimal control \cite{liberzon,bryson}. For the regular normal extremals considered here, the throttle-dependent Hamiltonian term is $A u S$, with $A>0$, $u\in\{0,1\}$, and
+\begin{equation}
+ S=-\frac{\|\lambda_v\|}{m}-\frac{\lambda_m}{c}.
+\end{equation}
+The dimensional cost and normalization used in the code are
+\begin{equation}
+ J=m_0[1-\bar m(\bar t_f)+\beta\bar t_f],\qquad \lambda_m(\bar t_f)=-1.
+\end{equation}
+The transversality condition uses the cost $J/m_0$ and inactive terminal dry mass. With initial radius $L=6578.137$ km and Earth gravitational parameter $\mu=398600.44\,\mathrm{km^3/s^2}$, the velocity and time scales are $V=\sqrt{\mu/L}$ in km/s and $t_0=L/V$ in seconds. Write $\bar t=t/t_0$, $\bar m=m_{\rm physical}/m_0$, $A=Tt_0/(1000m_0 V)$, $c=I_{sp}g_0/(1000V)$ and $\beta=\alpha t_0/m_0$. Thrust $T$ is in newtons, $g_0=9.80665$ m/s$^2$, and the physical case uses $\alpha=15/(30.44\times86400)$ kg/s. Fixing $\lambda_m(\bar t_f)$ anchors the scale of $S$.
+
+Here $\lambda_v$ and $\lambda_m$ are velocity and mass costates, $m$ is the remaining mass fraction and $c$ the normalized exhaust velocity. Minimizing the Hamiltonian selects a burn when $S<0$ and a coast when $S>0$. The pointwise violation is $\max(S,0)$ during a burn and $\max(-S,0)$ on a coast. This expression uses the archive's costate normalization; absolute tolerances depend on that convention.
+
+\subsection{Numerical Verification of the Checkpoints}
+We assigned each checkpoint an external target speed, propulsion configuration, mass model, sphere radius and time penalty from the benchmark. We compared the propagated terminal energy with that physical target, including when a legacy array omitted its target metadata. We restored the solver and five candidate arrays, hashed each input, and ran the same DOP853 state--costate verifier in a separate working directory for each candidate. The original boundary and switch-equality gates were $10^{-8}$ and the sign-violation gate was $10^{-6}$. The verifier samples the arcs and brackets extrema. It separately checks target identity, propulsion parameters, Hamiltonian consistency and physical constraints. The dynamics derive thrust direction from the candidate costates. This tests that direction implicitly and uses no independently recorded steering command. This is a finite-resolution check of necessary conditions. It supplies neither an interval proof over every instant nor a global optimality certificate.
+
+\section{Results for Cases 230 and 239}
+\subsection{Boundary Residuals and Switching-Sign Violations}
+\begin{table}[htbp]
+\centering
+\caption{Fresh verifier outputs. All five satisfy the boundary tolerance. The coast-removed state is an intermediate continuation input and also fails the target/parameter checks.}\label{tab:checkpoints}
+\small\begin{tabular}{lrrll}\toprule
+Checkpoint & Boundary/continuity & Sign violation & Maximum location & Verdict\\\midrule
+\input{tables/table1.tex}
+\end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{residuals.pdf}
+\caption{Both axes are logarithmic. The dotted vertical line marks the boundary gate; the dashed horizontal line marks the sign gate. Each rejected state lies above the sign threshold.}\label{fig:residuals}
+\end{figure}
+
+\textbf{Case 230.} The negative control (Table~\ref{tab:checkpoints}, Figure~\ref{fig:residuals}) satisfied the physical parameter check and had a switch-equality residual of $3.24\,10^{-14}$. It commanded a physically permitted burn over an interval where the candidate costates require a coast. The campaign record separately documents the accepted base-case repair from 906 to 908 arcs, continuation to binary throttle, and physical replay. The numerically identified repair chain begins at a later checkpoint. Calling the negative control the immediate predecessor of the accepted endpoint would overstate what the provenance establishes.
+
+\textbf{Case 239.} Removing the nearly zero final coast yielded a seed whose target-energy mismatch was still $0.135\ {\rm km^2/s^2}$. The subsequent continuation checkpoint is the decisive comparison: it matches the intended propulsion parameters and target, but exceeds the sign gate by a factor of 107. A further switch repair passes the same gate with essentially the same boundary residual. The paired checkpoints isolate a defect that a comparison between the early seed and the final endpoint alone would have confounded with retargeting.
+
+\subsection{Reconstruction of the Case 239 Repair}
+On the rejected target solution, the first burn contains two interior zeros of $S$, at 144.285535 and 144.388287 rad from launch. Between them $S>0$ with maximum $1.07272\,10^{-4}$ at 144.336911 rad. The 909-arc candidate stays at full throttle throughout this interval. In the 911-arc accepted solution the new coast spans 144.289189--144.386452 rad. The new boundaries move as the shooting problem is solved (Figure~\ref{fig:repair}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.94\linewidth]{repair.pdf}
+\caption{Local switching function and binary throttle on the two target-matched checkpoints. The accepted coast occupies the interval of positive $S$ on the repaired solution.}\label{fig:repair}
+\end{figure}
+
+The repair script brackets internal sign changes, inserts the roots as phase boundaries, and initializes the added phase at the old throttle. It continues the new phase's throttle from burn to coast while solving for all shooting states and arc durations. At the binary endpoint it reapplies the original target, continuity, sign and physical gates. Regenerating from the archived rejected checkpoint gives 911 arcs, a boundary residual of $3.01\,10^{-11}$ and a switch-sign maximum of $3.52\,10^{-14}$. The supplement records both the archived endpoint and the regenerated result.
+
+Between the two archived at-target checkpoints, flight time decreases by 163.34 s, propellant consumption increases by 0.928 g and the mixed cost falls by $3.77\,10^{-6}$ kg equivalent. The change of verdict comes from the sign within the burn. At 65 samples per shooting segment plus bracketed extrema, no positive interior defect was found after repair. The maximum in Table~\ref{tab:checkpoints} then comes from a switch boundary.
+
+\section{Verification Procedure for a New Candidate}
+\begin{enumerate}
+\item \textbf{Freeze the claim.} Save the candidate arrays, dynamics and objective normalization, target, propulsion parameters and hash before changing any solver settings. A continuation seed can close its own equations while still representing a different target.
+\item \textbf{Test Hamiltonian minimization inside each arc.} Report boundary and continuity residuals, switch equalities, and the maximum sign violation over arc interiors. Locate a failing arc and retain the offending state. Repeat with refined sampling or bracketed extrema where the sign is marginal.
+\item \textbf{Repair and retest against the same physical problem.} Record arc insertion or removal, any auxiliary homotopy, and the final return to the original objective and binary throttle. Include an at-target rejected checkpoint whenever available.
+\item \textbf{Replay the physical trajectory from launch.} Carry the integrated state through segment boundaries and test mass, terminal state and intervening path constraints. A good physical replay and a valid control-direction/sign calculation answer separate questions.
+\end{enumerate}
+
+\section{Scope, Limitations, and Reproducibility}
+The verifier reuses the optimizer's state--costate dynamics and residual functions in a separate run. For an independent check of the switching law, we reconstructed the velocity costate by differentiating $p=(r v_t)^2$, $a=r v_t^2-1$ and $b=r v_r v_t$ with respect to the two velocity components at fixed $r$. A complex-step evaluation of the resulting costate pairing and the native $S$ agree within $7\,10^{-16}$ across the five sampled checkpoints. Both evaluations use the same propagated states.
+
+The earlier campaign audit reports native MATLAB terminal-radius discrepancies of $+0.282$ and $+0.296$ m for the accepted cases 230 and 239. Those are historical physical replays. The new experiment reran the state--costate verifier for all five inputs. Its reports identify the problem specification and candidate by hash. The finite-resolution verdict is named \texttt{numerical\_PMP\_checks\_passed}. In a mismatch test, the accepted 1.738 km/s solution fails against the 0 km/s specification both with and without its embedded target metadata. Pass labels in Table~\ref{tab:checkpoints} refer to that verifier only.
+
+The contribution is a documented counterexample, a localized sign test and an executable repair of the same target-matched flight. A suitable negative control has the correct target metadata and small equation residuals yet fails a specified interior inequality. Estimating failure rates or comparing human and AI performance would require a separately designed sample.
+
+The reproduction package contains the five checkpoint arrays, the two external problem specifications and the scripts for verification, diagnosis and repair.
+
+\FloatBarrier
+\begingroup\small
+\paragraph*{AI Disclosure.}
+AI tools assisted in preparing the analysis code, numerical comparisons and manuscript text. The supplement supplies the inputs and executable checks.
+
+\begin{thebibliography}{5}\setlength{\itemsep}{2pt}
+\bibitem{campaign} N. Lucioli. \textit{Low-Thrust Earth Escape with GPT-Astra: A Computational Case Study of the Apophis Departure Phase}. Campaign manuscript v7, 20 November 2026. The five checkpoints used here are provided in this supplement. The separately released physical benchmark is identified in \cite{barriers}.
+\bibitem{helios} A. Huang. \textit{HELIOS: An LLM-Driven Autonomous Indirect Trajectory Optimization Agent} (2026), preprint. \href{https://arxiv.org/abs/2607.24051}{arXiv:2607.24051}.
+\bibitem{liberzon} D. Liberzon. \textit{Calculus of Variations and Optimal Control Theory: A Concise Introduction}. Princeton University Press (2012), Chapters 4--5. \href{https://liberzon.csl.illinois.edu/teaching/cvoc/cvoc.html}{Author's online edition}.
+\bibitem{bryson} A. E. Bryson and Y.-C. Ho. \textit{Applied Optimal Control: Optimization, Estimation, and Control}. Revised printing, Hemisphere (1975). \href{https://www.routledge.com/Applied-Optimal-Control-Optimization-Estimation-and-Control/Bryson-Ho/p/book/9780891162285}{Publisher record}.
+\bibitem{barriers} N. Lucioli. \textit{Computer-Assisted Barrier Certificates for Certified Non-Reachability in Low-Thrust Orbital Escape}. Reproduction artifact v1.0.0, 2026. \href{https://doi.org/10.5281/zenodo.24650146}{doi:10.5281/zenodo.24650146}.
+\end{thebibliography}
+\endgroup
+
+\end{document}
